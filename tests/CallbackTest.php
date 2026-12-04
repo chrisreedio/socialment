@@ -4,6 +4,7 @@ use ChrisReedIO\Socialment\Exceptions\AbortedLoginException;
 use ChrisReedIO\Socialment\Models\ConnectedAccount;
 use ChrisReedIO\Socialment\SocialmentPlugin;
 use ChrisReedIO\Socialment\Tests\Fixtures\User;
+use Filament\Facades\Filament;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request as PsrRequest;
 use GuzzleHttp\Psr7\Response as PsrResponse;
@@ -210,6 +211,25 @@ it('flashes a friendly error for known callback failures', function (Throwable $
         fn () => new ClientException('Bad request', new PsrRequest('POST', 'https://example.com/token'), new PsrResponse(400)),
         'We had a problem contacting the authentication server. Please try again.',
     ],
+]);
+
+it('only follows an intended url back to this app or the SPA', function (string $intended, string $expected) {
+    config()->set('socialment.spa.home', 'https://spa.test');
+    Filament::partialMock()->shouldReceive('getLoginUrl')->andReturn('/admin/login');
+    fakeSocialiteCallback('github', socialiteUser());
+
+    $this->withSession(['socialment.intended.url' => $intended])
+        ->get(route('socialment.callback', ['provider' => 'github']))
+        ->assertRedirect($expected);
+})->with([
+    'same-app path' => ['/admin/dashboard', '/admin/dashboard'],
+    'same-app absolute url' => ['http://localhost/admin/dashboard', '/admin/dashboard'],
+    'spa home origin' => ['https://spa.test/login', 'https://spa.test/login'],
+    'external host' => ['https://evil.example/phish', '/admin/login'],
+    'protocol-relative host' => ['//evil.example/phish', '/admin/login'],
+    'spa host on another scheme' => ['http://spa.test/login', '/admin/login'],
+    'host lookalike via userinfo' => ['https://spa.test@evil.example/', '/admin/login'],
+    'javascript scheme' => ['javascript:alert(1)', 'http://localhost/javascript:alert(1)'],
 ]);
 
 it('consumes the intended url so it is used only once', function () {

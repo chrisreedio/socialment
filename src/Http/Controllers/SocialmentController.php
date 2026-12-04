@@ -150,8 +150,31 @@ class SocialmentController extends BaseController
         return redirect()->to($this->getRedirectUrl());
     }
 
+    /**
+     * The intended url comes from the Referer header, so only follow it back to
+     * this app or the configured SPA; anything else falls back to the login page.
+     */
     private function getRedirectUrl(): string
     {
-        return request()->session()->pull('socialment.intended.url') ?? Filament::getLoginUrl();
+        $intended = request()->session()->pull('socialment.intended.url');
+        if (is_string($intended) && $intended !== '') {
+            $url = url($intended);
+            $allowedOrigins = [request()->getSchemeAndHttpHost(), $this->origin(config('socialment.spa.home'))];
+            if (in_array($this->origin($url), $allowedOrigins, true)) {
+                return $url;
+            }
+        }
+
+        return Filament::getLoginUrl();
+    }
+
+    private function origin(mixed $url): ?string
+    {
+        $parts = is_string($url) ? parse_url($url) : false;
+        if (! $parts || ! in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || empty($parts['host'])) {
+            return null;
+        }
+
+        return strtolower($parts['scheme'] . '://' . $parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 }

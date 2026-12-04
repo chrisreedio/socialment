@@ -11,7 +11,8 @@ return [
     ],
 
     'spa' => [
-        // The URL to redirect to after a successful login
+        // Your SPA's URL. After an OAuth login, users are only sent back to pages on this
+        // origin (scheme, host, and port) or on this app.
         'home' => env('SPA_URL', 'http://localhost:3000'),
         'responses' => [
             // Replace with your own JsonResource class if you want to customize the response
