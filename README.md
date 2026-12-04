@@ -379,7 +379,7 @@ SPA_URL="https://frontend.localhost:3000"
 
 **Key points:**
 - `SESSION_DOMAIN` should start with a period (`.localhost`)
-- `SPA_URL` points to your frontend application
+- `SPA_URL` must be your frontend's exact origin (scheme, host, and port, such as `https://frontend.localhost:3000`). After an OAuth login, Socialment only sends users back to this origin or to the backend itself; any other page falls back to the Filament login page
 - Both frontend and backend must share the same root domain
 
 ### SPA Configuration
