@@ -5,6 +5,14 @@ All notable changes to `socialment` will be documented in this file.
 > [!NOTE]
 Due to an issue in the workflow that generates this changelog, the first two entries were manually added.
 
+## v5.2.2 - 2026-12-04
+
+### What's Changed
+
+* Return to the SPA home or this app after OAuth login by @chrisreedio in https://github.com/chrisreedio/socialment/pull/111
+
+**Full Changelog**: https://github.com/chrisreedio/socialment/compare/v5.2.1...v5.2.2
+
 ## v5.2.1 - 2026-11-24
 
 ### Fixed
